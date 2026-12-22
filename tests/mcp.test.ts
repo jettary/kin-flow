@@ -410,7 +410,10 @@ describe('MCP endpoint', () => {
 
   it('computes budgets and insights on the server', async () => {
     const client = await mcp((await connect(owner)).access_token);
+    // A budget starts in the current month; the fixtures are dated November 2026.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-15T12:00:00Z') });
     await call(client, 'save_budget', { categoryId: food, limit: '100' });
+    vi.useRealTimers();
     const budgets = await call(client, 'get_budgets', { month: '2026-11' });
     expect(budgets.data.budgets[0]).toMatchObject({ category: 'Food', limit: '100', spent: '19.5' });
     const insights = await call(client, 'get_insights', { month: '2026-11' });

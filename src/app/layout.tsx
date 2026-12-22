@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { WebAnalytics } from '@/components/web-analytics';
 export const metadata: Metadata = {
   title: 'KinFlow · Money, together.',
   description: 'A calm, private space for your family’s everyday finances.',
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         {children}
+        <WebAnalytics />
       </body>
     </html>
   );

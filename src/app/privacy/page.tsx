@@ -19,7 +19,7 @@ export default function PrivacyPage() {
           <p className="terms-eyebrow">KINFLOW</p>
           <h1>Privacy Policy</h1>
           <p className="terms-intro">
-            Effective 23 November 2026. This policy explains what personal data KinFlow processes,
+            Effective 22 December 2026. This policy explains what personal data KinFlow processes,
             why, who receives it, how long it is kept and how you can control it. See also the{' '}
             <Link href="/terms">Terms of Use</Link>.
           </p>
@@ -63,8 +63,14 @@ export default function PrivacyPage() {
             </p>
             <p>
               <strong>Technical data.</strong> Our hosting provider receives your IP address,
-              browser details and request times when you use KinFlow. KinFlow does not use
-              analytics, advertising or tracking tools.
+              browser details and request times when you use KinFlow.
+            </p>
+            <p>
+              <strong>Visit statistics.</strong> We use Vercel Web Analytics to count visits. It
+              records the page address, the referring site, campaign tags (utm), approximate
+              location, device, browser and operating system. It sets no cookies. Invitation codes
+              and other address parameters are removed before sending, and your financial records
+              are not included. KinFlow does not use advertising or cross-site tracking tools.
             </p>
           </section>
 
@@ -74,9 +80,9 @@ export default function PrivacyPage() {
               We use this data to provide KinFlow: to sign you in, keep your records, calculate
               balances, budgets and reports, synchronize your devices, show shared records to your
               family, and keep the service secure. The legal basis is performance of our agreement
-              with you and our legitimate interest in operating a secure service. Notifications and
-              connected assistants are based on your choice to turn them on; you can stop using them
-              at any time.
+              with you and our legitimate interest in operating a secure service and knowing how it
+              is visited. Notifications and connected assistants are based on your choice to turn
+              them on; you can stop using them at any time.
             </p>
           </section>
 

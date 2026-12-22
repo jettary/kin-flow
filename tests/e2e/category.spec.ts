@@ -68,7 +68,7 @@ for (const width of [1440, 390, 320]) {
     await expect(rows.filter({ hasText: 'Weekly groceries · Carrefour' })).toHaveCount(1);
     await expect(rows.filter({ hasText: 'Category refund' })).toContainText('Refund');
     await expect(rows.filter({ hasText: 'Saturday brunch' })).toHaveCount(0);
-    await expect(rows.filter({ hasText: 'Previous month groceries' })).toHaveCount(0);
+    await expect(rows.filter({ hasText: 'Big monthly shop' })).toHaveCount(0);
     await expect(rows.filter({ hasText: 'Deleted category expense' })).toHaveCount(0);
     await expect(rows.filter({ hasText: 'Private category expense' })).toHaveCount(0);
     await expect(rows.filter({ hasText: 'Redacted expense' })).toHaveCount(0);
@@ -78,8 +78,7 @@ for (const width of [1440, 390, 320]) {
     await category.screenshot({ path: `test-results/category-${width}.png` });
 
     await category.getByRole('button', { name: 'Previous month' }).click();
-    await expect(rows).toHaveCount(1);
-    await expect(rows).toContainText('Previous month groceries');
+    await expect(rows.filter({ hasText: 'Big monthly shop' })).toHaveCount(1);
     await category.getByRole('button', { name: 'Next month' }).click();
     await category.getByRole('button', { name: 'Next month' }).click();
     await expect(

@@ -101,6 +101,8 @@ test('desktop, entry, editing, offline sync, mobile and dark theme', async ({ pa
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
   await page.getByRole('textbox', { name: 'Amount', exact: true }).fill('15.50');
   await page.getByRole('button', { name: 'Save changes', exact: true }).click();
+  // The dialog closes once the edit is stored on the device; reloading earlier can lose it.
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   if (production) {
     await page.reload();
     await expect(page.getByText('Offline expense', { exact: false }).first()).toBeVisible();

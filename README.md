@@ -124,9 +124,9 @@ Before release, verify on installed iPhone/iPad, Android and desktop PWAs over H
 
 ## Operations and deployment boundaries
 
-Cloud resources, OAuth credentials, production domain, backup scheduling and restore drills require the deployment owner’s accounts; they are not provisioned by this repository. Real Google sign-in and physical-device installation need final checks in that environment.
+Cloud resources, OAuth credentials, production domain, backup scheduling and restore drills require the deployment owner’s accounts; they are not provisioned by this repository. Daily encrypted backups run from the private `kin-flow-backups` repository, which also holds the restore instructions. Real Google sign-in and physical-device installation need final checks in that environment.
 
-`deletion_log` keeps irreversible deletion markers without the user’s financial payload. Preserve these markers separately from restorable database snapshots and reapply deletions after recovery. Keep backups encrypted and access-controlled. A code rollback does not undo schema migrations or restore data.
+`deletion_log` keeps irreversible deletion markers without the user’s financial payload. After restoring a backup, and before the app uses it, run `npm run db:after-restore` with `DATABASE_URL` set to the restored database and `DELETIONS_DATABASE_URL` set to the one it replaces. It repeats later deletions and moves family versions past the cursors of already synchronized devices. Keep backups encrypted and access-controlled. A code rollback does not undo schema migrations or restore data.
 
 The UI paginates transaction synchronization but currently refreshes all visible account/category/budget metadata together. Before using unusually large workspaces, add metadata pagination and measure response size. The app is intended for family-sized workspaces, not bulk accounting imports.
 

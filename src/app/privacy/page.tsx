@@ -101,7 +101,8 @@ export default function PrivacyPage() {
             <h2>5. Who receives data</h2>
             <p>
               <strong>Service providers.</strong> Vercel hosts the application and Neon hosts its
-              database. Google provides sign-in. These providers process data on our behalf.
+              database. Google provides sign-in. GitHub stores our encrypted database backups and
+              cannot read them. These providers process data on our behalf.
             </p>
             <p>
               <strong>Push services, only if you enable notifications.</strong> Notifications are
@@ -142,8 +143,9 @@ export default function PrivacyPage() {
             </p>
             <p>
               Copies of deleted data may remain in our database provider’s backups until they
-              expire. To make sure a restore cannot bring deleted data back, we keep a one-way hash
-              of the deleted user and family identifiers.
+              expire, and in our own encrypted daily backups for up to 14 days. To make sure a
+              restore cannot bring deleted data back, we keep a one-way hash of the deleted user and
+              family identifiers.
             </p>
           </section>
 

@@ -19,6 +19,7 @@ import {
   type Actions,
 } from './views';
 import { SettingsView } from './settings';
+import { DemoEntry } from './demo-entry';
 type Dialog =
   | {
       kind: 'transaction';
@@ -52,8 +53,7 @@ export default function KinflowApp() {
       demo: false,
       google: false,
       kofiUrl: null,
-    }),
-    [loginBusy, setLoginBusy] = useState(false);
+    });
   usePush(app);
   useEffect(() => {
     void api<{ demo: boolean; google: boolean; kofiUrl: string | null }>('config')
@@ -181,8 +181,7 @@ export default function KinflowApp() {
               <Icon name="leaf" size={26} />
             </span>
             <h2>
-              A fresh perspective
-              <br />
+              A fresh perspective <br />
               on your money.
             </h2>
             <p>Keep track of the everyday and make space for what matters.</p>
@@ -210,30 +209,7 @@ export default function KinflowApp() {
               KinFlow stores the records you confirm, not verified bank transactions.{' '}
               <Link href="/terms">Terms of Use</Link> · <Link href="/privacy">Privacy Policy</Link>
             </p>
-            {config.demo && (
-              <div className="demo-entry">
-                <span>LOCAL DEVELOPMENT</span>
-                <button
-                  className="text-button"
-                  disabled={loginBusy}
-                  onClick={async () => {
-                    setLoginBusy(true);
-                    try {
-                      await api('auth/demo', 'POST', {});
-                      await app.reload();
-                    } catch (e) {
-                      app.setError((e as Error).message);
-                    } finally {
-                      setLoginBusy(false);
-                    }
-                  }}
-                >
-                  {loginBusy ? 'Preparing your workspace…' : 'Explore with sample data'}
-                  <Icon name="right" size={17} />
-                </button>
-                <small>Creates an isolated sample family on this computer.</small>
-              </div>
-            )}
+            {config.demo && <DemoEntry />}
           </div>
         </div>
       </main>

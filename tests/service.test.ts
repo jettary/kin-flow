@@ -1,6 +1,6 @@
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
 import { PGlite } from '@electric-sql/pglite';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { embedded, migrate, type Database } from '../src/server/db';
 import {
   createFamily,
@@ -11,6 +11,7 @@ import {
   join,
   leave,
   deleteUser,
+  reapplyDeletions,
 } from '../src/server/service';
 import { D } from '../src/lib/money';
 import { comparison, totals } from '../src/lib/analytics';
@@ -442,6 +443,45 @@ describe('family lifecycle and history', () => {
   it('requires ownership transfer before leave or account deletion', async () => {
     await expect(leave(db, owner.id, family.id)).rejects.toThrow('ownership');
     await expect(deleteUser(db, owner.id)).rejects.toThrow('ownership');
+  });
+  it('repeats deletions made after a backup, once, and hands over an owned family', async () => {
+    const leaving = await user('Leaving owner'),
+      staying = await user('Staying'),
+      f = await createFamily(db, leaving, { name: 'Restored', currency: 'GEL', timezone: 'UTC' });
+    await join(db, staying.id, (await invite(db, leaving.id, f.id, {})).code);
+    const personal = (
+      await mutate(db, leaving, f.id, {
+        id: randomUUID(),
+        command: 'entity.save',
+        input: {
+          kind: 'account',
+          name: 'Private',
+          currency: 'GEL',
+          openingBalance: '5',
+          ownerId: leaving.id,
+        },
+      })
+    ).id;
+    const entry = (userId: string, family_id: string | null) => ({
+      id: randomUUID(),
+      user_hash: createHash('sha256').update(userId).digest('hex'),
+      family_id,
+      deleted_at: new Date(),
+    });
+    const log = [entry(leaving.id, null), entry(randomUUID(), null)];
+    expect(await reapplyDeletions(db, log)).toBe(1);
+    expect((await db.query('SELECT id FROM users WHERE id=$1', [leaving.id])).rows).toEqual([]);
+    expect((await db.query('SELECT id FROM entities WHERE id=$1', [personal])).rows).toEqual([]);
+    expect((await readSnapshot(db, staying.id, f.id)).family.role).toBe('owner');
+    // Someone who left and came back before the backup keeps their membership.
+    const known = entry(staying.id, f.id);
+    await db.query('INSERT INTO deletion_log(id,user_hash,family_id) VALUES($1,$2,$3)', [
+      known.id,
+      known.user_hash,
+      known.family_id,
+    ]);
+    expect(await reapplyDeletions(db, [...log, known])).toBe(0);
+    expect((await readSnapshot(db, staying.id, f.id)).family.role).toBe('owner');
   });
   it('delivers deletion tombstones and incremental changes', async () => {
     const a = await account(),

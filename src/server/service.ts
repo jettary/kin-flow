@@ -1065,3 +1065,50 @@ export async function deleteUser(database: Database, userId: string) {
     await db.query('DELETE FROM users WHERE id=$1', [userId]);
   });
 }
+export type Deletion = {
+  id: string;
+  user_hash: string;
+  family_id: string | null;
+  deleted_at: Date | string;
+};
+/** Repeats deletions made after a backup was taken, so restoring it does not bring erased data back. */
+export async function reapplyDeletions(database: Database, log: Deletion[]) {
+  let applied = 0;
+  for (const entry of log)
+    await database.transaction(async (db) => {
+      const isNew = (
+        await db.query(
+          'INSERT INTO deletion_log(id,user_hash,family_id,deleted_at) VALUES($1,$2,$3,$4) ON CONFLICT(id) DO NOTHING RETURNING id',
+          [entry.id, entry.user_hash, entry.family_id, entry.deleted_at],
+        )
+      ).rows.length;
+      if (!isNew) return;
+      const user = (
+        await db.query<{ id: string }>(
+          "SELECT id FROM users WHERE encode(sha256(id::text::bytea),'hex')=$1",
+          [entry.user_hash],
+        )
+      ).rows[0];
+      if (!user) return;
+      const memberships = await db.query<{ family_id: string }>(
+        'SELECT family_id FROM memberships WHERE user_id=$1 AND ($2::uuid IS NULL OR family_id=$2) ORDER BY family_id',
+        [user.id, entry.family_id],
+      );
+      for (const { family_id } of memberships.rows) {
+        // An owner can only leave after a transfer; if the backup predates it, pick a successor.
+        const demoted = await db.query(
+          "UPDATE memberships SET role='admin' WHERE family_id=$1 AND user_id=$2 AND role='owner' AND EXISTS(SELECT 1 FROM memberships WHERE family_id=$1 AND user_id<>$2) RETURNING user_id",
+          [family_id, user.id],
+        );
+        if (demoted.rows.length)
+          await db.query(
+            "UPDATE memberships SET role='owner' WHERE family_id=$1 AND user_id=(SELECT user_id FROM memberships WHERE family_id=$1 AND user_id<>$2 ORDER BY role='admin' DESC,joined_at,user_id LIMIT 1)",
+            [family_id, user.id],
+          );
+        await eraseMembership(db, user.id, family_id);
+      }
+      if (!entry.family_id) await db.query('DELETE FROM users WHERE id=$1', [user.id]);
+      applied++;
+    });
+  return applied;
+}

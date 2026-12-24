@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: 'What personal data KinFlow collects, why, who receives it and how to delete it.',
 };
 
-const contact = 'jettary+kinflow@gmail.com';
+const contact = 'kinflow-support@googlegroups.com';
 
 export default function PrivacyPage() {
   return (

@@ -25,7 +25,7 @@ Set `DATABASE_URL=postgresql://kinflow:local-development-only@127.0.0.1:5432/kin
 
 ## Implemented workflows
 
-- Google sign-in with PKCE, state and nonce verification, verified ID tokens, and revocable server-side sessions in HttpOnly cookies.
+- Google sign-in with PKCE, state and nonce verification and verified ID tokens; optional Facebook sign-in (see [Facebook sign-in](#facebook-sign-in)); revocable server-side sessions in HttpOnly cookies.
 - Multiple families, create/join onboarding, expiring limited-use invitations, member/admin/owner roles and ownership transfer.
 - Shared and personal accounts, categories and income sources; account opening balances, archiving, ordering with buttons, and inclusion in available balance.
 - Amount-first expenses, income, currency exchange, shared ↔ own-personal transfers, balance adjustments with reasons, edits, deletion, and linked full/partial refunds.
@@ -48,7 +48,7 @@ No bank integration, export, attachments, recurring transactions, budget/email n
 | `src/components/`                | Application screens, forms, synchronization controller        |
 | `src/lib/`                       | Shared types, decimal money, analytics, IndexedDB persistence |
 | `src/server/service.ts`          | Authorization, atomic financial operations, family lifecycle  |
-| `src/server/auth.ts`             | Google OAuth and sessions                                     |
+| `src/server/auth.ts`             | Google and Facebook sign-in, sessions                         |
 | `src/server/rates.ts`            | Shared daily exchange-rate cache and refresh lease            |
 | `src/server/db.ts`               | PostgreSQL pool, development adapter, migration runner        |
 | `src/app/api/[...path]/route.ts` | Same-origin authenticated HTTP API                            |
@@ -90,6 +90,16 @@ Use a production build for offline reload tests. The Next.js development runtime
 8. Configure provider backups, error/availability monitoring, database quota alerts, and rate freshness monitoring. Perform a restore into an isolated database and validate permissions and ledger totals before storing important records.
 
 Production does not fall back to embedded storage. A missing `DATABASE_URL` is a configuration error. Local sample data is never automatically added to a deployed database.
+
+## Facebook sign-in
+
+1. Run migration `006_facebook_login.sql`.
+2. In [Meta for Developers](https://developers.facebook.com/apps) create an app with the use case “Authenticate and request data from users with Facebook Login”. Only `public_profile` is requested.
+3. In the Facebook Login settings add the exact redirect URI `https://YOUR_DOMAIN/api/auth/facebook/callback`. In the basic settings set the app domain, `/privacy`, `/terms`, and `/privacy` as the data deletion instructions URL.
+4. Set `FACEBOOK_APP_ID` and `FACEBOOK_APP_SECRET` on Vercel and redeploy: the landing page is static, so its button appears only after a build. Without both variables Facebook sign-in stays hidden and disabled.
+5. Until the app is published with increased access to `public_profile`, only people with a role on it can sign in.
+
+A Google and a Facebook sign-in are separate KinFlow accounts, even for the same person; they are never linked by email or name.
 
 ## Push notifications
 

@@ -7,6 +7,8 @@ export interface User {
   avatar?: string;
   theme?: 'system' | 'light' | 'dark';
   dateFormat?: 'dmy' | 'mdy' | 'iso';
+  // Signing in again must return to the same account, or unsent changes on the device are lost.
+  provider?: 'google' | 'facebook';
   // Name of the connected assistant acting for the user; appended to audit actions.
   via?: string;
 }

@@ -3,7 +3,7 @@ const config: NextConfig = {
   serverExternalPackages: ['pg', '@electric-sql/pglite'],
   poweredByHeader: false,
   // Visitors without a session (kinflow_session, src/server/auth.ts) get the static landing page.
-  // Invitations and failed sign-ins keep the focused sign-in screen.
+  // Invitations, failed sign-ins and ?signin keep the focused sign-in screen.
   async rewrites() {
     return {
       beforeFiles: [
@@ -13,6 +13,7 @@ const config: NextConfig = {
           missing: [
             { type: 'cookie', key: 'kinflow_session' },
             { type: 'query', key: 'invite' },
+            { type: 'query', key: 'signin' },
             { type: 'query', key: 'authError' },
           ],
         },

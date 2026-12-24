@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 
 // Google refuses OAuth inside the embedded browsers of social apps, which is where ad clicks open.
+// Facebook may refuse it there too, depending on the app and device.
 export function InAppBrowserNote() {
   const [embedded, setEmbedded] = useState(false);
   useEffect(() => {
@@ -13,7 +14,7 @@ export function InAppBrowserNote() {
   }, []);
   return embedded ? (
     <p className="landing-note" role="status">
-      You’re inside another app’s browser, where Google may block sign-in. Open the menu (⋯) and
+      You’re inside another app’s browser, where sign-in may be blocked. Open the menu (⋯) and
       choose “Open in browser” first.
     </p>
   ) : null;

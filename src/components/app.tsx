@@ -20,6 +20,7 @@ import {
 } from './views';
 import { SettingsView } from './settings';
 import { DemoEntry } from './demo-entry';
+import { FacebookLogo } from './facebook-logo';
 type Dialog =
   | {
       kind: 'transaction';
@@ -42,6 +43,7 @@ const navigation = [
   ['insights', 'chart', 'Insights'],
   ['more', 'more', 'More'],
 ];
+type Config = { demo: boolean; google: boolean; facebook: boolean; kofiUrl: string | null };
 export default function KinflowApp() {
   const app = useKinflow(),
     [page, setPage] = useState('home'),
@@ -49,19 +51,22 @@ export default function KinflowApp() {
     [scope, setScope] = useState<Scope>('shared'),
     [dialog, setDialog] = useState<Dialog>(null),
     [toast, setToast] = useState(''),
-    [config, setConfig] = useState<{ demo: boolean; google: boolean; kofiUrl: string | null }>({
+    [returnTo, setReturnTo] = useState(''),
+    [config, setConfig] = useState<Config>({
       demo: false,
       google: false,
+      facebook: false,
       kofiUrl: null,
     });
   usePush(app);
   useEffect(() => {
-    void api<{ demo: boolean; google: boolean; kofiUrl: string | null }>('config')
+    void api<Config>('config')
       .then(setConfig)
       .catch(() => {});
     const p = new URLSearchParams(window.location.search);
     if (p.get('view') === 'shared-history' && p.has('family')) setPushFamily(p.get('family'));
     if (p.has('invite')) localStorage.setItem('kinflow-invite', p.get('invite')!);
+    if (p.has('returnTo')) setReturnTo('?returnTo=' + encodeURIComponent(p.get('returnTo')!));
     if (p.has('authError')) app.setError(p.get('authError')!);
   }, []);
   useEffect(() => {
@@ -188,7 +193,7 @@ export default function KinflowApp() {
             <ErrorMessage message={app.error} />
             <a
               className={'google-button ' + (!config.google ? 'unconfigured' : '')}
-              href="/api/auth/google"
+              href={'/api/auth/google' + returnTo}
               onClick={(e) => {
                 if (!config.google) {
                   e.preventDefault();
@@ -201,6 +206,13 @@ export default function KinflowApp() {
               <span className="google-g">G</span>Continue with Google
               <Icon name="right" size={18} />
             </a>
+            {config.facebook && (
+              <a className="google-button facebook-button" href={'/api/auth/facebook' + returnTo}>
+                <FacebookLogo />
+                Continue with Facebook
+                <Icon name="right" size={18} />
+              </a>
+            )}
             <div className="signin-privacy">
               <Icon name="lock" size={14} />
               <span>Your personal finances stay visible only to you.</span>
@@ -392,7 +404,7 @@ export default function KinflowApp() {
             <div className="app-error">
               <ErrorMessage message={app.error} />
               {app.expired && (
-                <a className="text-button" href="/api/auth/google">
+                <a className="text-button" href={'/api/auth/' + (app.user.provider || 'google')}>
                   Sign in again
                 </a>
               )}

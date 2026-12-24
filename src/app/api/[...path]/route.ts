@@ -5,9 +5,12 @@ import { getDB } from '@/server/db';
 import { AppError, requireThat } from '@/server/errors';
 import {
   appURL,
+  beginFacebook,
   beginGoogle,
   currentUser,
   demoEnabled,
+  facebookEnabled,
+  finishFacebook,
   finishGoogle,
   hash,
   sameOrigin,
@@ -97,6 +100,7 @@ async function handle(request: NextRequest, { params }: { params: Promise<{ path
       return json({
         demo: demoEnabled(),
         google: !!process.env.GOOGLE_CLIENT_ID,
+        facebook: facebookEnabled(),
         kofiUrl: kofiUrl(),
       });
     const db = await getDB();
@@ -119,9 +123,10 @@ async function handle(request: NextRequest, { params }: { params: Promise<{ path
       return json({ updated: !!result, date: result?.date }, result ? 200 : 503);
     }
     if (key === 'auth/google' && method === 'GET') return beginGoogle(db, request);
-    if (key === 'auth/callback' && method === 'GET') {
+    if (key === 'auth/facebook' && method === 'GET') return beginFacebook(db, request);
+    if ((key === 'auth/callback' || key === 'auth/facebook/callback') && method === 'GET') {
       try {
-        return await finishGoogle(db, request);
+        return await (key === 'auth/callback' ? finishGoogle : finishFacebook)(db, request);
       } catch {
         return NextResponse.redirect(
           appURL(request) + '/?authError=Sign-in%20failed.%20Please%20try%20again.',

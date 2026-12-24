@@ -3,7 +3,8 @@ import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
 import { Lock } from 'lucide-react';
 import { DemoEntry } from '@/components/demo-entry';
-import { demoEnabled } from '@/server/auth';
+import { FacebookLogo } from '@/components/facebook-logo';
+import { demoEnabled, facebookEnabled } from '@/server/auth';
 import { InAppBrowserNote } from './in-app-browser-note';
 import shared from './light-home.webp';
 import mine from './light-home-mine.webp';
@@ -117,6 +118,20 @@ function GoogleButton() {
   );
 }
 
+function SignInButtons() {
+  return (
+    <div className="landing-signin">
+      <GoogleButton />
+      {facebookEnabled() && (
+        <a className="landing-cta landing-facebook" href="/api/auth/facebook">
+          <FacebookLogo size={34} />
+          Continue with Facebook
+        </a>
+      )}
+    </div>
+  );
+}
+
 function Brand() {
   return (
     <span className="landing-brand">
@@ -131,7 +146,7 @@ export default function LandingPage() {
     <div className="landing">
       <header className="landing-header">
         <Brand />
-        <a href="/api/auth/google">Sign in</a>
+        <a href="/?signin=1">Sign in</a>
       </header>
       <main id="main-content">
         <section className="landing-hero landing-leaves">
@@ -141,7 +156,7 @@ export default function LandingPage() {
               One calm app for family money. Share the household budget with your partner, and keep
               your own spending to yourself.
             </p>
-            <GoogleButton />
+            <SignInButtons />
             <p className="landing-small">
               Free. No bank login. Works in your browser, even offline.
             </p>
@@ -320,7 +335,7 @@ export default function LandingPage() {
           <h2>Start with this week.</h2>
           <ol>
             <li>
-              <h3>Sign in with Google</h3>
+              <h3>Sign in with Google{facebookEnabled() && ' or Facebook'}</h3>
               <p>
                 No new password. KinFlow gets your name and profile picture, and doesn’t store your
                 email address.
@@ -335,7 +350,7 @@ export default function LandingPage() {
               <p>Send a link. They join your family and see the shared side of things.</p>
             </li>
           </ol>
-          <GoogleButton />
+          <SignInButtons />
           <p className="landing-small">
             Tip: add KinFlow to your home screen. On iPhone, tap Share, then Add to Home Screen.
             Notifications on iPhone need this step.
@@ -357,7 +372,7 @@ export default function LandingPage() {
         <section className="landing-close landing-leaves">
           <h2>Money, together.</h2>
           <p>Free for the whole family.</p>
-          <GoogleButton />
+          <SignInButtons />
         </section>
       </main>
       <footer className="landing-footer">

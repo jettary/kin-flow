@@ -19,7 +19,7 @@ export default function PrivacyPage() {
           <p className="terms-eyebrow">KINFLOW</p>
           <h1>Privacy Policy</h1>
           <p className="terms-intro">
-            Effective 22 December 2026. This policy explains what personal data KinFlow processes,
+            Effective 24 December 2026. This policy explains what personal data KinFlow processes,
             why, who receives it, how long it is kept and how you can control it. See also the{' '}
             <Link href="/terms">Terms of Use</Link>.
           </p>
@@ -39,6 +39,11 @@ export default function PrivacyPage() {
               <strong>Google account.</strong> When you sign in with Google we receive your Google
               account identifier, name and profile picture address. Google also confirms that your
               email address is verified; KinFlow does not store your email address.
+            </p>
+            <p>
+              <strong>Facebook account.</strong> When you sign in with Facebook we receive your name
+              and an account identifier that Facebook creates for KinFlow. We do not request your
+              email address, friends or posts, and KinFlow does not post to Facebook.
             </p>
             <p>
               <strong>Financial records you enter.</strong> Families, memberships and roles;
@@ -105,6 +110,11 @@ export default function PrivacyPage() {
               cannot read them. These providers process data on our behalf.
             </p>
             <p>
+              <strong>Meta, only if you sign in with Facebook.</strong> Meta learns that you use
+              KinFlow and handles that under its own privacy policy. We do not send it your
+              financial records.
+            </p>
+            <p>
               <strong>Push services, only if you enable notifications.</strong> Notifications are
               delivered through your browser’s push service, such as Apple, Google or Mozilla. They
               contain generic text and no amounts, categories or account names.
@@ -138,8 +148,10 @@ export default function PrivacyPage() {
               deletes your personal records in that family; shared records you created stay with the
               family and show their author as “Former member”. Deleting your KinFlow account in
               Settings removes you from every family and permanently deletes your personal data.
-              Sign-in sessions last up to 30 days. Assistant access lasts until you disconnect it or
-              90 days pass without use. Undelivered notifications expire after 24 hours.
+              Removing KinFlow in your Facebook settings stops the connection but does not delete
+              your KinFlow account; delete it in Settings or email us. Sign-in sessions last up to
+              30 days. Assistant access lasts until you disconnect it or 90 days pass without use.
+              Undelivered notifications expire after 24 hours.
             </p>
             <p>
               Copies of deleted data may remain in our database provider’s backups until they

@@ -1970,8 +1970,13 @@ pre {
   gap: 12px;
   margin-top: 12px;
 }
-.google-button > svg {
+.google-button > svg:last-child {
   margin-left: auto;
+}
+.google-button.facebook-button {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
 }
 .google-g {
   font-family: Arial, sans-serif;
@@ -3132,7 +3137,7 @@ pre {
   color-scheme: dark;
 }
 :root[data-theme='dark'] .primary,
-:root[data-theme='dark'] .google-button,
+:root[data-theme='dark'] .google-button:not(.facebook-button),
 :root[data-theme='dark'] .toast {
   color: #1c2b1e;
 }
@@ -3213,7 +3218,7 @@ pre {
     color-scheme: dark;
   }
   :root[data-theme='system'] .primary,
-  :root[data-theme='system'] .google-button,
+  :root[data-theme='system'] .google-button:not(.facebook-button),
   :root[data-theme='system'] .toast {
     color: #1c2b1e;
   }

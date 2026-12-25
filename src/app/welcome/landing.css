@@ -113,6 +113,22 @@
 .landing-cta:hover {
   background: #1a3e32;
 }
+.landing-signin {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.landing-facebook {
+  background: #fff;
+  color: var(--pine);
+}
+.landing-facebook svg {
+  padding: 0;
+}
+.landing-facebook:hover {
+  background: #edf2e9;
+}
 
 /* Window light and leaf shadow, the same scene as in the ads. */
 .landing-leaves {
@@ -483,6 +499,9 @@
   }
   .landing-hero .demo-entry {
     margin-inline: auto;
+  }
+  .landing-signin {
+    display: flex;
   }
   .landing-cta {
     width: min(100%, 380px);

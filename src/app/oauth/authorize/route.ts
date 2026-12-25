@@ -82,7 +82,7 @@ async function handle(request: NextRequest) {
   if (request.method === 'GET') {
     if (!user)
       return NextResponse.redirect(
-        `${base}/api/auth/google?returnTo=${encodeURIComponent(`/oauth/authorize?${query}`)}`,
+        `${base}/?signin=1&returnTo=${encodeURIComponent(`/oauth/authorize?${query}`)}`,
       );
     return consent(parsed, query, user.name);
   }
